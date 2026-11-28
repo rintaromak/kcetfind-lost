@@ -118,7 +118,7 @@ CAMP=CAMP||FALLBACK||[9.585,77.957];
 let kind='found',filter='all',me=null,fLoc=null,pickMode=false,map=null,layer=null,meM=null,meC=null,cid=null,photo='',items=[];
 const seed=[{id:'1',type:'found',title:'Blue water bottle',desc:'Steel bottle with a dent near the base',name:'Priya S',roll:'21CS114',cls:'CSE III',cno:'2',contact:'priya@example.com',dy:.0006,dx:-.0005,q:'Which sticker is on the lid?',a:'cricket',status:'open',t:Date.now()-18e6,photo:''},{id:'2',type:'lost',title:'Scientific calculator',desc:'Casio fx-991, initials scratched at the back',name:'Arun K',roll:'22ME045',cls:'Mech II',cno:'1',contact:'9999999999',dy:-.0004,dx:.0007,q:'',a:'',status:'open',t:Date.now()-72e6,photo:''},{id:'3',type:'found',title:'Hostel room keys',desc:'Three keys with a red tag',name:'Meena R',roll:'20EC078',cls:'ECE IV',cno:'3',contact:'meena@example.com',dy:.0002,dx:.0011,q:'What number is on the tag?',a:'214',status:'open',t:Date.now()-7e6,photo:''}];
 /* SHARED DATABASE: paste your Firebase config object here (see README.txt). While it is null the site runs in demo mode, saving on this device only. */
-const FIREBASE_CONFIG=null;
+const FIREBASE_CONFIG={apiKey:"AIzaSyBrhxDCr4Lmp98I_qN1EZUVVTbvP7-GpYo",authDomain:"kcet-findlost.firebaseapp.com",projectId:"kcet-findlost",storageBucket:"kcet-findlost.firebasestorage.app",messagingSenderId:"71318597524",appId:"1:71318597524:web:5b0b1e6c85e839e6f1a981"};
 let db=null,CLOUD=false;
 try{if(FIREBASE_CONFIG&&window.firebase){firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();CLOUD=true}}catch(e){}
 try{items=CLOUD?[]:(JSON.parse(localStorage.getItem('kcet_items2')||'null')||seed)}catch(e){items=seed}
