@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120b2e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="KCET FindIt"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>KCET FindIt – Lost &amp; Found | Kamaraj College of Engineering and Technology</title>
+<link rel="icon" href="logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+:root{--bg:#120b2e;--bg2:#1c1247;--tx:#f4f1ff;--mut:#a79fd0;--v:#7c4dff;--c:#22e0d0;--a:#ffb020;--p:#ff4d7e;--glass:rgba(40,28,92,.66);--ln:rgba(167,159,208,.28);color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f1edff;--bg2:#e0d8ff;--tx:#1b1240;--mut:#5b5088;--glass:rgba(255,255,255,.78);--ln:rgba(60,40,140,.22);color-scheme:light}}
+:root[data-theme="dark"]{--bg:#120b2e;--tx:#f4f1ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 700px at 80% -10%,var(--bg2),var(--bg));color:var(--tx);font:400 16px/1.55 'DM Sans',system-ui,sans-serif;min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:14px 18px 60px}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.05;margin:0}
+.brand{display:flex;gap:16px;align-items:center;padding:14px 18px;background:var(--glass);border:1px solid var(--ln);border-radius:24px;backdrop-filter:blur(12px);animation:drop .9s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes drop{from{opacity:0;transform:translateY(-30px) scale(.97)}}
+.lg{position:relative;width:74px;height:74px;flex:none}.lg::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(var(--c),var(--a),var(--p),var(--v),var(--c));animation:spin 5s linear infinite;filter:blur(5px);opacity:.8}
+.lg img{position:relative;width:100%;height:100%;border-radius:50%;background:#fff;object-fit:contain}
+@keyframes spin{to{transform:rotate(1turn)}}
+.brand h2{font-size:clamp(17px,3vw,27px);font-weight:800}.brand p{margin:3px 0 0;color:var(--mut);font-size:13.5px}.brand .ph{color:var(--c)}
+nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding:8px 10px;background:var(--glass);border:1px solid var(--ln);border-radius:999px;backdrop-filter:blur(12px);position:sticky;top:calc(6px + env(safe-area-inset-top,0px));z-index:600}
+nav b{font:800 18px 'Bricolage Grotesque';margin:0 10px 0 6px;background:linear-gradient(90deg,var(--c),var(--a),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav button{background:none;border:0;color:var(--mut);font:600 14px 'DM Sans';padding:8px 14px;border-radius:999px;cursor:pointer}
+nav .au{margin-left:auto;border:1.5px solid var(--c);color:var(--c)}
+.adl{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:start}@media(max-width:760px){.adl{grid-template-columns:1fr}#asd{display:flex;flex-wrap:wrap}}
+#asd button{display:block;text-align:left;background:none;border:0;color:var(--mut);font:600 15px 'DM Sans';padding:10px 12px;border-radius:12px;cursor:pointer}#asd button.on{background:linear-gradient(90deg,var(--v),var(--p));color:#fff}
+.bg{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}.bar{height:12px;border-radius:99px;background:linear-gradient(90deg,var(--c),var(--v));margin:4px 0 10px}
+table{width:100%;border-collapse:collapse;margin-top:12px}td,th{padding:8px;border-top:1px solid var(--ln);text-align:left;font-size:14px;vertical-align:middle}
+nav button.on,nav button:hover{background:linear-gradient(90deg,var(--v),var(--p));color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+section{display:none;padding-top:30px}section.on{display:block}
+.hero{min-height:56vh;display:flex;flex-direction:column;justify-content:center;max-width:640px}
+.hero h1{font-size:clamp(40px,8vw,82px);font-weight:800;letter-spacing:-.03em}
+.hero h1 span{display:inline-block;animation:rise .8s cubic-bezier(.2,.9,.3,1.1) both}
+.hero h1 span:nth-child(1){animation-delay:.3s}.hero h1 span:nth-child(2){animation-delay:.45s}.hero h1 span:nth-child(3){animation-delay:.6s}.hero h1 span:nth-child(4){animation-delay:.75s;background:linear-gradient(100deg,var(--c),var(--a) 55%,var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}.hero h1 span:nth-child(5){animation-delay:.9s;background:linear-gradient(100deg,var(--a),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes rise{from{opacity:0;transform:translateY(40px) rotateX(70deg)}}
+.hero p{color:var(--mut);font-size:18px;max-width:46ch;animation:rise .8s 1.05s both}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.btn{border:0;border-radius:14px;padding:12px 18px;font:600 15px 'DM Sans';cursor:pointer;color:#fff;text-decoration:none;display:inline-block;background:linear-gradient(100deg,var(--v),var(--p));box-shadow:0 8px 30px rgba(124,77,255,.4);transition:transform .15s}
+.btn:hover{transform:translateY(-2px) rotate(-.6deg)}.btn.alt{background:transparent;border:1.5px solid var(--c);color:var(--c);box-shadow:none}.btn.sm{padding:8px 13px;font-size:14px}
+.stats{display:flex;gap:26px;margin-top:28px;flex-wrap:wrap}.stats div{font-size:13px;color:var(--mut)}.stats b{display:block;font:800 32px 'Bricolage Grotesque';color:var(--tx)}
+.tick{overflow:hidden;margin-top:34px;border-block:1px solid var(--ln);padding:10px 0;white-space:nowrap}.tick div{display:inline-block;animation:mq 30s linear infinite;color:var(--mut)}.tick span{margin:0 22px}.tick i{font-style:normal;color:var(--c)}
+@keyframes mq{to{transform:translateX(-50%)}}
+.card{background:var(--glass);border:1px solid var(--ln);border-radius:22px;padding:18px;backdrop-filter:blur(12px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:18px}
+.item{overflow:hidden;padding:0;transition:transform .2s}.item:hover{transform:perspective(700px) rotateX(3deg) rotateY(-4deg) translateY(-4px)}
+.item .im{height:150px;background:linear-gradient(135deg,var(--v),var(--c));display:grid;place-items:center;font-size:54px;background-size:cover;background-position:center}
+.item .bd{padding:14px 16px 16px}.tag{display:inline-block;font:600 12px 'DM Sans';padding:3px 10px;border-radius:99px;margin-bottom:6px}
+.tag.found{background:rgba(34,224,208,.18);color:var(--c)}.tag.lost{background:rgba(255,77,126,.2);color:var(--p)}.tag.done{background:rgba(255,176,32,.2);color:var(--a)}
+.item h3{font-size:20px}.item small{color:var(--mut);display:block;margin:4px 0 10px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 5px}
+input,select,textarea{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--ln);border-radius:12px;padding:11px 12px;color:var(--tx);font:400 15px 'DM Sans'}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:620px){.two,.three{grid-template-columns:1fr}.brand p{font-size:12px}}
+.seg{display:flex;gap:8px}.seg button{flex:1;padding:11px;border-radius:12px;border:1.5px solid var(--ln);background:none;color:var(--mut);font:600 15px 'DM Sans';cursor:pointer}.seg button.on{border-color:var(--c);color:var(--c);background:rgba(34,224,208,.1)}
+#lmap{height:min(66vh,560px);border-radius:18px;border:1px solid var(--ln);z-index:1}#gmap{width:100%;height:min(66vh,560px);border:0;border-radius:18px;display:none}
+.leaflet-popup-content-wrapper{background:#1c1247;color:#f4f1ff;border-radius:16px}.leaflet-popup-tip{background:#1c1247}.leaflet-popup-content{font:400 14px/1.45 'DM Sans'}.leaflet-popup-content a{color:#22e0d0}
+.dot{width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 0 currentColor;animation:pl 1.8s infinite}@keyframes pl{to{box-shadow:0 0 0 22px transparent}}
+.me{background:#7c4dff;color:#7c4dff}.fd{background:#22e0d0;color:#22e0d0}.ls{background:#ff4d7e;color:#ff4d7e}
+.ov{position:fixed;inset:0;background:rgba(5,2,20,.7);display:none;place-items:center;z-index:2000;padding:18px}.ov.on{display:grid}.ov .card{max-width:440px;width:100%;background:var(--bg2)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--c);color:#06201d;padding:12px 20px;border-radius:14px;font-weight:600;display:none;z-index:3000;max-width:90vw}
+.mut{color:var(--mut)}#banner{display:none;margin:12px 0;padding:12px 16px;border-radius:14px;background:rgba(255,176,32,.18);color:var(--a);font-weight:600}
+
+.hh{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;min-height:62vh}@media(max-width:860px){.hh{grid-template-columns:1fr}}
+.hh .hero{min-height:0;max-width:none}
+.rad{position:relative;aspect-ratio:1;max-width:370px;width:100%;margin-inline:auto;border-radius:50%;background:radial-gradient(circle,rgba(34,224,208,.16),transparent 70%),var(--glass);border:1px solid var(--ln);overflow:hidden;animation:rise .9s 1.1s both;backdrop-filter:blur(10px)}
+.rad::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle,transparent 0 44px,var(--ln) 45px 46px)}
+.rad::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(34,224,208,.55),transparent 26%);animation:spin 4s linear infinite}
+.bl{position:absolute;width:13px;height:13px;border-radius:50%;z-index:2;box-shadow:0 0 0 0 currentColor;animation:pl 2.2s infinite}
+.rad small{position:absolute;left:0;right:0;bottom:13%;text-align:center;z-index:3;font-weight:600;color:var(--tx)}
+.sh{font-size:clamp(26px,4vw,40px);margin-top:56px;letter-spacing:-.02em}.sh span{color:var(--c)}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s cubic-bezier(.2,.9,.3,1.1)}.rv.in{opacity:1;transform:none}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}@media(max-width:760px){.steps{grid-template-columns:1fr}}
+.st{padding:22px;position:relative;overflow:hidden}.st:nth-child(2){margin-top:24px}@media(max-width:760px){.st:nth-child(2){margin-top:0}}
+.st em{position:absolute;right:14px;top:2px;font:800 70px 'Bricolage Grotesque';opacity:.13;font-style:normal}
+.st svg,.bt svg{width:34px;height:34px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:12px}
+.st h3{font-size:22px;margin-bottom:6px}.st p,.bt p{margin:0;color:var(--mut)}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:18px}.bt{padding:22px}.b1{grid-column:span 4}.b2{grid-column:span 2}.b3,.b4{grid-column:span 3}@media(max-width:760px){.bento>*{grid-column:span 6}}
+.bt h3{font-size:22px;margin-bottom:8px}.hr{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}.hr b{flex:1}.hr .tag{margin:0}
+.b2{background:linear-gradient(150deg,rgba(124,77,255,.55),rgba(255,77,126,.4))}
+.cta{margin-top:40px;padding:36px 22px;border-radius:28px;background:linear-gradient(110deg,#6a3df0,#e0306a 62%,#e08a00);text-align:center;color:#fff}
+.cta h2{font-size:clamp(28px,5vw,46px);margin-bottom:8px}.cta p{margin:0 auto;max-width:44ch}.cta .row{justify-content:center}.cta .btn{background:#fff;color:#2a1160;box-shadow:none}
+footer{margin-top:40px;text-align:center;color:var(--mut);font-size:13px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="gl"></canvas>
+<div class="wrap">
+<header class="brand"><div class="lg"><img src="logo.png" alt="KCET logo" onerror="this.onerror=null;this.src='logo.svg'"></div>
+<div><h2>Kamaraj College of Engineering and Technology</h2><p>An Autonomous Institution, affiliated to Anna University, Chennai</p><p>S.P.G. Chidambara Nadar – C. Nagammal Campus, S.P.G.C. Nagar, K. Vellakulam – 625 701, near Virudhunagar · <span class="ph">04549 – 278791</span></p></div></header>
+<nav><b>FindIt</b><button data-s="home">Home</button><button data-s="items">Items</button><button data-s="report">Report</button><button data-s="map">Live map</button><button data-s="mine" id="bm" style="display:none">My reports</button><button data-s="admin" id="ba" class="au">Admin</button></nav>
+
+<section id="home"><div class="hh"><div class="hero">
+<h1><span>Lost</span> <span>it</span> <span>on</span> <span>campus?</span> <span>Find it.</span></h1>
+<p>The official lost and found of KCET. Post what you found or lost, see it on the live campus map, and claim it with proof.</p>
+<div class="row"><button class="btn" data-go="report">Report an item</button><button class="btn alt" data-go="map">Open live map</button></div>
+<div class="stats"><div><b id="s1">0</b>waiting for owners</div><div><b id="s2">0</b>returned</div><div><b id="s3">0</b>lost reports</div></div></div>
+<div class="rad" role="img" aria-label="Animated campus radar"><i class="bl fd" style="top:24%;left:60%"></i><i class="bl ls" style="top:58%;left:22%;animation-delay:.7s"></i><i class="bl fd" style="top:68%;left:66%;animation-delay:1.3s"></i><i class="bl ls" style="top:36%;left:34%;animation-delay:1.9s"></i><small>KCET campus · live</small></div></div>
+<div class="tick"><div id="tk"></div></div>
+<h2 class="sh rv">Three taps to a <span>reunion</span></h2>
+<div class="steps"><div class="card st rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><em>1</em><h3>Snap and post</h3><p>Add a photo, the class number and a short description in under a minute.</p></div>
+<div class="card st rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><em>2</em><h3>Pin it on the map</h3><p>Use your live GPS or tap the spot. Everyone sees it on the real KCET map.</p></div>
+<div class="card st rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg><em>3</em><h3>Claim with proof</h3><p>Only the real owner knows the secret answer, so the item reaches the right person.</p></div></div>
+<h2 class="sh rv">Happening <span>right now</span></h2>
+<div class="bento"><div class="card bt b1 rv"><h3>Fresh on campus</h3><div id="hl"></div><div class="row"><button class="btn alt sm" data-go="items">See all items</button></div></div>
+<div class="card bt b2 rv"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><h3>Live sync</h3><p>New posts show up on every phone within a second.</p></div>
+<div class="card bt b3 rv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 118 0v3"/></svg><h3>Private by design</h3><p>No phone numbers on show. Ownership is checked with a secret question that is stored scrambled.</p></div>
+<div class="card bt b4 rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><h3>Real campus map</h3><p>Street and satellite views, your live dot, distance and walking time to every item.</p><div class="row"><button class="btn alt sm" data-go="map">Open the map</button></div></div></div>
+<div class="cta rv"><h2>Lost something? Found something?</h2><p>Help a KCET friend get their things back today.</p><div class="row"><button class="btn" data-go="report">Report an item</button><button class="btn" data-go="items">Browse items</button></div></div>
+</section>
+
+<section id="items"><h2>Items on campus</h2><div class="row" style="margin-top:14px"><input id="q" placeholder="Search by name or description" aria-label="Search items" style="max-width:280px"><select id="cat" aria-label="Category" style="max-width:190px"></select><select id="srt" aria-label="Sort" style="max-width:170px"><option value="n">Newest first</option><option value="o">Oldest first</option></select></div>
+<div class="seg" style="max-width:600px;margin-top:14px;flex-wrap:wrap" id="flt"><button data-f="all" class="on">All</button><button data-f="found">Found</button><button data-f="lost">Lost</button><button data-f="urgent">Urgent</button><button data-f="returned">Returned</button></div>
+<div class="grid" id="grid"></div></section>
+
+<section id="report"><h2>Report an item</h2><p class="mut">Takes under a minute.</p>
+<div class="card" style="max-width:700px">
+<div class="seg" id="kind"><button data-k="found" class="on">I found something</button><button data-k="lost">I lost something</button></div>
+<div class="two"><div><label for="nm">Your name</label><input id="nm" autocomplete="name"></div><div><label for="rn">Roll number</label><input id="rn"></div></div>
+<div class="three"><div><label for="cl">Department and year</label><input id="cl" placeholder="e.g. CSE, III year"></div><div><label for="cn2">Class number</label><input id="cn2" placeholder="e.g. 3 or Section B"></div><div><label for="ct">Phone or email</label><input id="ct"></div></div>
+<label for="ti">Item name</label><input id="ti" placeholder="e.g. Blue water bottle"><div class="two"><div><label for="cg">Category</label><select id="cg"></select></div><div><label for="lm">Landmark</label><input id="lm" placeholder="e.g. Library, canteen"></div></div>
+<div id="zn" class="row" style="margin-top:8px" role="group" aria-label="Quick campus locations"></div>
+<div class="two"><div><label for="hd">Where is the item now? <span class="mut">(found items)</span></label><select id="hd"><option>I have it with me</option><option>Submitted to Admin Office</option><option>Left with Dept / Lab Staff</option><option>Left with Security</option></select></div><div><label for="ug">Priority</label><label style="font-weight:400"><input id="ug" type="checkbox" style="width:auto"> Urgent (ID card, wallet, keys, phone, hall ticket)</label></div></div>
+<label for="ds">Description</label><textarea id="ds" rows="3" placeholder="Colour, brand, marks, where exactly"></textarea>
+<label for="ph">Photos (up to 3)</label><input id="ph" type="file" accept="image/*" multiple><div id="pv" class="row" style="margin-top:8px"></div>
+<label>Location</label><div class="row" style="margin-top:0"><button class="btn alt sm" id="gps">Use my GPS location</button><button class="btn alt sm" id="pick">Pick on the map</button></div><p class="mut" id="loct">No location set yet.</p>
+<label for="sq">Verification question <span class="mut">(only the owner can answer)</span></label>
+<div class="two"><input id="sq" placeholder="e.g. What sticker is inside the lid?"><input id="sa" placeholder="Answer"></div>
+<div class="row"><button class="btn" id="save">Post item</button></div></div></section>
+
+<section id="mine"><h2>My reports</h2><div id="mn"></div><div class="card" id="ml" style="margin-top:14px"></div></section>
+<section id="admin"><div id="alg" class="card" style="max-width:420px"><h2 style="font-size:28px">Admin sign in</h2><label for="ae">Email</label><input id="ae" type="email" autocomplete="username"><label for="ap">Password</label><input id="ap" type="password" autocomplete="current-password"><p id="aer" style="color:var(--p)"></p><div class="row"><button class="btn" id="ali">Sign in</button></div></div>
+<div id="ad" style="display:none"><div class="adl"><aside class="card" id="asd"><button data-v="ov" class="on">Overview</button><button data-v="rp">Reports</button><button data-v="cl">Claims</button><button data-v="us">Students</button><button data-v="lg">Activity</button><button data-v="an">Analytics</button><button id="alo">Sign out</button></aside><div id="av" class="card"></div></div></div></section>
+<section id="map"><h2>Live campus map</h2>
+<div class="row" style="margin-top:12px"><div class="seg" id="mv" style="max-width:320px"><button data-v="l" class="on">Live pins</button><button data-v="g">Google Maps</button></div>
+<button class="btn alt sm" id="loc">Find me</button><button class="btn alt sm" id="shr">Share my location</button><button class="btn alt sm" id="fix">Set campus centre to my spot</button></div>
+<div id="banner"></div>
+<div style="margin-top:14px"><div id="lmap"></div><iframe id="gmap" title="Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+<p class="mut" id="mst">Your location updates live once you allow GPS. Teal pins are found items, pink pins are lost items.</p></section>
+<footer>KCET FindIt · Ideathon project · Kamaraj College of Engineering and Technology, Virudhunagar</footer>
+</div>
+
+<div class="ov" id="ov"><div class="card"><h3 id="ot"></h3><p class="mut" id="oq"></p><div id="ab"><label for="ca">Your answer</label><input id="ca"></div>
+<div class="two"><div><label for="cn">Your name</label><input id="cn"></div><div><label for="cr">Roll number</label><input id="cr"></div></div>
+<label for="cm">Meet-up note (optional)</label><input id="cm" placeholder="e.g. Near the library at 4:15 PM"><label for="cc">Your phone or email</label><input id="cc"><p id="oe" style="color:var(--p)"></p><div class="row"><button class="btn" id="cok">Confirm</button><button class="btn alt" id="cno">Cancel</button></div></div></div>
+<div class="ov" id="dv"><div class="card" id="dc" style="max-height:88vh;overflow:auto"></div></div>
+<div class="ov" id="md"><div class="card"><h3 id="mt"></h3><div id="mf"></div><div class="row"><button class="btn" id="mok">OK</button><button class="btn alt" id="mcn">Cancel</button></div></div></div>
+<div id="toast" role="status"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const QUERY='Kamaraj College of Engineering and Technology, Virudhunagar';
+/* CAMPUS CENTRE: found automatically by name; if wrong, stand on campus and press "Set campus centre to my spot". Or paste exact numbers here. */
+const FALLBACK=null; // e.g. [9.xxxxx, 77.xxxxx]
+let CAMP=null;try{CAMP=JSON.parse(localStorage.getItem('kcet_camp')||'null')}catch(e){}
+CAMP=CAMP||FALLBACK||[9.585,77.957];
+let kind='found',filter='all',me=null,fLoc=null,pickMode=false,map=null,layer=null,meM=null,meC=null,cid=null,photo='',items=[];
+const seed=[{id:'1',type:'found',title:'Blue water bottle',desc:'Steel bottle with a dent near the base',name:'Priya S',roll:'21CS114',cls:'CSE III',cno:'2',contact:'priya@example.com',dy:.0006,dx:-.0005,q:'Which sticker is on the lid?',a:'cricket',status:'open',t:Date.now()-18e6,photo:''},{id:'2',type:'lost',title:'Scientific calculator',desc:'Casio fx-991, initials scratched at the back',name:'Arun K',roll:'22ME045',cls:'Mech II',cno:'1',contact:'9999999999',dy:-.0004,dx:.0007,q:'',a:'',status:'open',t:Date.now()-72e6,photo:''},{id:'3',type:'found',title:'Hostel room keys',desc:'Three keys with a red tag',name:'Meena R',roll:'20EC078',cls:'ECE IV',cno:'3',contact:'meena@example.com',dy:.0002,dx:.0011,q:'What number is on the tag?',a:'214',status:'open',t:Date.now()-7e6,photo:''}];
+/* SHARED DATABASE: paste your Firebase config object here (see README.txt). While it is null the site runs in demo mode, saving on this device only. */
+const FIREBASE_CONFIG={apiKey:"AIzaSyBrhxDCr4Lmp98I_qN1EZUVVTbvP7-GpYo",authDomain:"kcet-findlost.firebaseapp.com",projectId:"kcet-findlost",storageBucket:"kcet-findlost.firebasestorage.app",messagingSenderId:"71318597524",appId:"1:71318597524:web:5b0b1e6c85e839e6f1a981"};
+const ADMIN_EMAILS=[]; // put admin Google emails here, in lower case, e.g. ['you@gmail.com']
+const CATS=['Electronics','ID Cards','Books','Bags','Accessories','Clothing','Other'];
+let db=null,CLOUD=false,auth=null,user=null;
+try{if(FIREBASE_CONFIG&&window.firebase){firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();auth=firebase.auth();CLOUD=true}}catch(e){}
+try{items=CLOUD?[]:(JSON.parse(localStorage.getItem('kcet_items2')||'null')||seed)}catch(e){items=seed}
+const save=()=>{if(CLOUD)return;try{localStorage.setItem('kcet_items2',JSON.stringify(items))}catch(e){}};
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s.trim().toLowerCase())))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3200)};
+const P=i=>i.dy!=null?[CAMP[0]+i.dy,CAMP[1]+i.dx]:[i.lat,i.lng];
+const hav=(a,b)=>{const r=Math.PI/180,R=6371000,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const brg=(a,b)=>{const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/r+360)%360};
+const dir=d=>['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(d/45)%8];
+const ago=t=>{const h=Math.round((Date.now()-t)/36e5);return h<1?'just now':h<24?h+' h ago':Math.round(h/24)+' d ago'};
+function how(i){if(!me)return'Press “Find me” to see distance.';const p=P(i),d=hav(me,p),m=Math.max(1,Math.round(d/1.4/60));return `${d<1000?Math.round(d)+' m':(d/1000).toFixed(2)+' km'} away to the ${dir(brg(me,p))}, about ${m} min on foot`}
+function show(id){if(!$('#'+id))id='home';$$('section').forEach(s=>s.classList.toggle('on',s.id===id));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);scrollTo(0,0);if(id==='map')openMap();if(id==='mine')mine();if(id==='admin')adm()}
+$$('nav button').forEach(b=>b.onclick=()=>{pickMode=false;show(b.dataset.s)});$$('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+addEventListener('hashchange',()=>{const h=hid();if(h){show('items');det(h)}else show(location.hash.slice(1))});
+function count(el,n){clearInterval(el.h);let k=+el.textContent||0;if(k===n)return;const d=n>k?1:-1;el.h=setInterval(()=>{k+=d;el.textContent=k;if(k===n)clearInterval(el.h)},60)}
+function render(){count($('#s1'),items.filter(i=>i.type==='found'&&i.status==='open').length);count($('#s2'),items.filter(i=>i.status==='returned').length);count($('#s3'),items.filter(i=>i.type==='lost'&&i.status==='open').length);
+const open=items.filter(i=>i.status==='open'),tk=open.map(i=>`<span><i>${i.type==='found'?'Found':'Lost'}</i> ${esc(i.title)}</span>`).join('')||'<span>No open items</span>';$('#tk').innerHTML=tk+tk;const hl=$('#hl');if(hl)hl.innerHTML=open.slice().sort((a,b)=>b.t-a.t).slice(0,3).map(i=>`<div class="hr"><span class="tag ${i.type}">${i.type==='found'?'Found':'Lost'}</span><b>${esc(i.title)}</b><small class="mut">${ago(i.t)}</small></div>`).join('')||'<p class="mut">No open items yet. Be the first to post.</p>';
+const q=$('#q').value.toLowerCase(),cf=$('#cat').value,l=items.filter(i=>(filter==='returned'?i.status==='returned':filter==='all'?(i.status==='open'||i.status==='returned'):i.status==='open'&&(filter==='urgent'?i.ug:i.type===filter))&&(!cf||(i.cat||'Other')===cf)&&(!q||q.split(/\s+/).every(w=>[i.title,i.desc,i.cat,i.lm,i.ho].join(' ').toLowerCase().includes(w)))).sort((a,b)=>$('#srt').value==='o'?a.t-b.t:b.t-a.t);
+$('#grid').innerHTML=l.length?l.map(i=>`<div class="card item"><div class="im" style="${okImg(i.photo)?`background-image:url(${i.photo})`:''}">${okImg(i.photo)?'':(i.type==='found'?'🎒':'🔎')}</div><div class="bd"><span class="tag ${i.status==='returned'?'done':i.type}">${i.status==='returned'?'Returned':i.type==='found'?'Found':'Lost'}</span>${i.ug?' <span class="tag" style="background:rgba(255,176,32,.25);color:var(--tx)">Urgent</span>':''}${i.ho?' <span class="tag" style="background:rgba(124,77,255,.25);color:var(--tx)">'+esc(i.ho)+'</span>':''}<h3>${esc(i.title)}</h3><small>${esc(i.cat||'Other')}${i.lm?' · '+esc(i.lm):''} · ${ago(i.t)}</small><div class="mut" style="font-size:14px">${esc(i.desc)}</div><p class="mut" style="font-size:13px;margin:8px 0 0">${how(i)}</p><div class="row" style="margin-top:12px"><button class="btn sm" data-det2="${i.id}">Details</button><button class="btn alt sm" data-map="${i.id}">On map</button></div></div></div>`).join(''):'<p class="mut">Nothing here yet. Post the first item from the Report tab.</p>';
+$$('[data-map]').forEach(b=>b.onclick=()=>{show('map');setTimeout(()=>focusItem(b.dataset.map),400)})}
+$$('#flt button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;$$('#flt button').forEach(x=>x.classList.toggle('on',x===b));render()});
+function claim(id){cid=id;const i=items.find(x=>x.id===id);$('#oe').textContent='';['ca','cn','cr','cc','cm'].forEach(k=>$('#'+k).value='');
+if(i.type==='lost'){$('#ot').textContent='Tell the owner you found it';$('#oq').textContent='Leave your details. The owner will contact you at '+i.contact+'.';$('#ab').style.display='none'}
+else{$('#ot').textContent='Prove it’s yours';$('#oq').textContent=i.q||'Describe a mark only the owner would know.';$('#ab').style.display=''}$('#ov').classList.add('on')}
+$('#cno').onclick=()=>$('#ov').classList.remove('on');
+$('#cok').onclick=async()=>{const i=items.find(x=>x.id===cid);if(!$('#cn').value.trim()||!$('#cr').value.trim()){$('#oe').textContent='Enter your name and roll number.';return}
+if(i.type==='found'&&(i.ah||i.a)&&(i.ah?await sha($('#ca').value)!==i.ah:$('#ca').value.trim().toLowerCase()!==i.a.trim().toLowerCase())){$('#oe').textContent='That answer does not match. Check and try again.';return}
+if(CLOUD){try{await db.collection('claims').add({itemId:i.id,title:i.title,type:i.type,name:$('#cn').value.trim(),roll:$('#cr').value.trim(),contact:$('#cc').value.trim(),note:$('#cm').value.trim().slice(0,200),ah:await sha($('#ca').value||''),status:'pending',t:Date.now()});$('#ov').classList.remove('on');toast('Sent. The admin will verify and contact you.')}catch(e){toast('Could not send. Try again.')}return}i.status='returned';save();render();drawPins();$('#ov').classList.remove('on');toast(i.type==='found'?'Verified. Contact '+i.name+': '+i.contact:'Sent. The owner will reach out.')};
+$$('#kind button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;$$('#kind button').forEach(x=>x.classList.toggle('on',x===b))});
+const okImg=u=>typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u);let photos=[];
+const pvw=()=>{$('#pv').innerHTML=photos.map((p,k)=>`<span style="position:relative"><img src="${p}" alt="Photo ${k+1}" width="64" height="64" style="border-radius:10px;object-fit:cover"><button type="button" class="btn sm" data-rm="${k}" aria-label="Remove photo ${k+1}" style="position:absolute;top:-8px;right:-8px;padding:2px 9px;border-radius:99px">×</button></span>`).join('')};
+$('#pv').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){photos.splice(+b.dataset.rm,1);pvw()}};
+$('#ph').onchange=e=>{[...e.target.files].slice(0,3-photos.length).forEach(f=>{if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>8e6){toast('Use a JPG, PNG or WebP photo under 8 MB.');return}const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,320/im.width),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photos.push(c.toDataURL('image/jpeg',.7));pvw()};im.src=r.result};r.readAsDataURL(f)});e.target.value=''};
+function setF(ll,txt){fLoc=ll;$('#loct').textContent=txt+' ('+ll[0].toFixed(5)+', '+ll[1].toFixed(5)+')'}
+$('#gps').onclick=()=>{if(!navigator.geolocation){toast('GPS is not available on this device.');return}navigator.geolocation.getCurrentPosition(p=>setF([p.coords.latitude,p.coords.longitude],'GPS location set'),()=>toast('Location is blocked. Allow it in the browser, or pick on the map.'),{enableHighAccuracy:true,timeout:15000})};
+$('#pick').onclick=()=>{pickMode=true;show('map');const b=$('#banner');b.style.display='block';b.textContent='Tap the exact spot on the map where the item was found or lost.'};
+$('#save').onclick=async()=>{const v=id=>$('#'+id).value.trim();if(!v('nm')||!v('rn')||!v('ti')||!v('cn2')){toast('Add your name, roll number, class number and item name.');return}if(!fLoc){toast('Set a location with GPS or the map.');return}
+const rec={cat:$('#cg').value,lm:v('lm'),uid:user?user.uid:'',type:kind,title:v('ti'),desc:v('ds'),name:v('nm'),roll:v('rn'),cls:v('cl'),cno:v('cn2'),contact:v('ct')||'ask at admin office',lat:fLoc[0],lng:fLoc[1],q:v('sq'),ah:v('sa')?await sha(v('sa')):'',status:'open',t:Date.now(),photo:photos[0]||'',photos:photos.slice(),ho:kind==='found'?$('#hd').value:'',ug:$('#ug').checked};
+if(CLOUD){try{{const sec={name:rec.name,roll:rec.roll,cls:rec.cls,cno:rec.cno,contact:rec.contact,ah:rec.ah};['name','roll','cls','cno','contact','ah'].forEach(k=>delete rec[k]);rec.status='pending';const rf=db.collection('items').doc(),bt=db.batch();bt.set(rf,rec);bt.set(db.collection('secrets').doc(rf.id),sec);await bt.commit()}}catch(e){toast('Could not post. Check internet and database rules.');return}}else{rec.id=String(Date.now());items.push(rec)}
+save();photos=[];pvw();$('#ug').checked=false;fLoc=null;['ti','ds','sq','sa','ph','lm'].forEach(id=>$('#'+id).value='');$('#loct').textContent='No location set yet.';render();toast(CLOUD?'Submitted. It will appear once an admin approves it.':'Posted. It is now on the live map.');show('items')};
+/* MAP */
+const ic=c=>L.divIcon({className:'',html:`<div class="dot ${c}"></div>`,iconSize:[18,18],iconAnchor:[9,9]});
+function openMap(){if(!map){map=L.map('lmap').setView(CAMP,17);const st=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri World Imagery'});st.addTo(map);L.control.layers({'Street':st,'Satellite':sat}).addTo(map);layer=L.layerGroup().addTo(map);
+map.on('click',e=>{const ll=[e.latlng.lat,e.latlng.lng];if(pickMode){pickMode=false;$('#banner').style.display='none';setF(ll,'Map location set');show('report')}});drawPins()}
+setTimeout(()=>map.invalidateSize(),150);if(!$('#gmap').src)$('#gmap').src='https://www.google.com/maps?q='+encodeURIComponent(QUERY)+'&output=embed'}
+function drawPins(){if(!layer)return;layer.clearLayers();items.filter(i=>i.status==='open').forEach(i=>{const m=L.marker(P(i),{icon:ic(i.type==='found'?'fd':'ls')}).addTo(layer);m.bindPopup(()=>{const p=P(i);return `<b>${esc(i.title)}</b><br>${i.type==='found'?'Found':'Lost'} · ${esc(i.cat||'Other')}${i.lm?' · '+esc(i.lm):''}<br>${how(i)}<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p[0]},${p[1]}">Navigate in Google Maps</a>`});m._i=i.id})}
+function focusItem(id){const i=items.find(x=>x.id===id);if(!i||!map)return;map.flyTo(P(i),19,{duration:1.6});layer.eachLayer(m=>{if(m._i===id)setTimeout(()=>m.openPopup(),1700)})}
+$$('#mv button').forEach(b=>b.onclick=()=>{$$('#mv button').forEach(x=>x.classList.toggle('on',x===b));const g=b.dataset.v==='g';$('#gmap').style.display=g?'block':'none';$('#lmap').style.display=g?'none':'block';if(!g&&map)setTimeout(()=>map.invalidateSize(),100)});
+let watching=false;
+function track(){if(!navigator.geolocation){toast('GPS is not available on this device.');return}if(watching)return;watching=true;
+navigator.geolocation.watchPosition(p=>{me=[p.coords.latitude,p.coords.longitude];if(map){if(!meM){meM=L.marker(me,{icon:ic('me'),zIndexOffset:900}).addTo(map).bindPopup('You are here');meC=L.circle(me,{radius:p.coords.accuracy,color:'#7c4dff',weight:1,fillOpacity:.1}).addTo(map);map.flyTo(me,18)}else{meM.setLatLng(me);meC.setLatLng(me).setRadius(p.coords.accuracy)}}$('#mst').textContent='Live: you are at '+me[0].toFixed(5)+', '+me[1].toFixed(5)+' (accuracy about '+Math.round(p.coords.accuracy)+' m).'},()=>{watching=false;toast('Location is blocked. Allow it in the browser settings and try again.')},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}
+$('#loc').onclick=()=>{track();if(me&&map)map.flyTo(me,18)};
+$('#shr').onclick=()=>{if(!me){track();toast('Allow GPS first, then press Share again.');return}const u='https://www.google.com/maps?q='+me[0]+','+me[1],t='My live location on KCET campus: '+u;if(navigator.share)navigator.share({title:'My location',text:t,url:u}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')};
+$('#fix').onclick=()=>{if(!me){track();toast('Allow GPS first, then press this again while standing on campus.');return}CAMP=[me[0],me[1]];try{localStorage.setItem('kcet_camp',JSON.stringify(CAMP))}catch(e){}drawPins();map&&map.flyTo(CAMP,18);render();toast('Campus centre saved.')};
+/* auto-find the campus by name */
+if(!localStorage.getItem('kcet_camp')&&!FALLBACK)fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(QUERY)).then(r=>r.json()).then(r=>{if(r[0]){CAMP=[+r[0].lat,+r[0].lon];if(map){map.setView(CAMP,17);drawPins()}render()}}).catch(()=>{});
+/* 3D */
+try{const cv=$('#gl'),R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true}),S=new THREE.Scene(),C=new THREE.PerspectiveCamera(55,1,.1,100);C.position.z=9;
+const core=new THREE.Mesh(new THREE.TorusKnotGeometry(1.6,.45,140,16),new THREE.MeshBasicMaterial({color:0x22e0d0,wireframe:true,transparent:true,opacity:.5}));S.add(core);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(3,.02,8,100),new THREE.MeshBasicMaterial({color:0xffb020}));ring.rotation.x=1.2;S.add(ring);
+const orb=[];[0xff4d7e,0xffb020,0x7c4dff,0x22e0d0,0xff4d7e].forEach((c,i)=>{const m=new THREE.Mesh(i%2?new THREE.BoxGeometry(.5,.5,.5):new THREE.OctahedronGeometry(.4),new THREE.MeshBasicMaterial({color:c,wireframe:i%2==0}));m.userData={r:3+i*.5,s:.4+i*.12,p:i*1.3};S.add(m);orb.push(m)});
+const pg=new THREE.BufferGeometry(),pa=new Float32Array(900);for(let i=0;i<900;i++)pa[i]=(Math.random()-.5)*30;pg.setAttribute('position',new THREE.BufferAttribute(pa,3));const pts=new THREE.Points(pg,new THREE.PointsMaterial({size:.06,color:0xa79fd0}));S.add(pts);
+let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+let cx=0;const rs=()=>{R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();cx=innerWidth>760?3.4:0;core.position.x=ring.position.x=cx};addEventListener('resize',rs);rs();
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function a(t){if(document.hidden||!$('#home').classList.contains('on')){setTimeout(()=>requestAnimationFrame(a),400);return}t*=.001;if(!still){core.rotation.x=t*.3;core.rotation.y=t*.45;ring.rotation.z=t*.5;pts.rotation.y=t*.02;orb.forEach(o=>{const u=o.userData;o.position.set(cx+Math.cos(t*u.s+u.p)*u.r,Math.sin(t*u.s*1.3+u.p)*1.6,Math.sin(t*u.s+u.p)*u.r*.5);o.rotation.x=t;o.rotation.y=t*.7});C.position.x+=(mx*2-C.position.x)*.04;C.position.y+=(-my*2-C.position.y)*.04}C.lookAt(0,0,0);R.render(S,C);requestAnimationFrame(a)})(0)}catch(e){}
+
+
+$('#cat').innerHTML='<option value="">All categories</option>'+CATS.map(c=>`<option>${c}</option>`).join('');$('#cg').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+['q','cat','srt'].forEach(k=>$('#'+k).oninput=render);
+const words=i=>new Set(((i.title||'')+' '+(i.desc||'')).toLowerCase().match(/[a-z]{3,}/g)||[]);
+function matches(i){const w=words(i);return items.filter(o=>o.type!==i.type&&o.status==='open'&&i.status==='open'&&(o.cat||'Other')===(i.cat||'Other')&&[...words(o)].some(x=>w.has(x))&&hav(P(i),P(o))<500)}
+function det(id){const i=items.find(x=>x.id===id);if(!i)return;const m=matches(i);
+$('#dc').innerHTML=(i.photos&&i.photos.length?i.photos:[i.photo]).filter(okImg).map(p=>`<img src="${p}" alt="Photo of ${esc(i.title)}" style="width:100%;border-radius:14px;max-height:240px;object-fit:cover;margin-bottom:8px">`).join('')+`<p><span class="tag ${i.type}">${i.type==='found'?'Found':'Lost'}</span>${i.ug?' <span class="tag" style="background:rgba(255,176,32,.25);color:var(--tx)">Urgent</span>':''}${i.ho?' <span class="tag" style="background:rgba(124,77,255,.25);color:var(--tx)">'+esc(i.ho)+'</span>':''}</p><h3>${esc(i.title)}</h3><p class="mut">${esc(i.cat||'Other')}${i.lm?' · '+esc(i.lm):''} · ${new Date(i.t).toLocaleDateString()} · ${esc(i.status)}</p><p>${esc(i.desc)}</p><p class="mut">${how(i)}</p>`+(m.length?'<h3 style="font-size:18px">Possible matches</h3>'+m.map(o=>`<div class="hr"><span class="tag ${o.type}">${o.type}</span><b>${esc(o.title)}</b><button class="btn alt sm" data-det2="${o.id}">View</button></div>`).join('')+'<p class="mut">These are only suggestions. Check them yourself.</p>':'')+`<div class="row"><button class="btn" id="dcl" ${i.status==='returned'?'disabled':''}>${i.type==='found'?'This is mine':'I found this'}</button><button class="btn alt" id="dx">Close</button><button class="btn alt" id="dlk">Copy link</button>${CLOUD?'<button class="btn alt" id="dfl">Flag post</button>':''}</div>`;
+$('#dv').classList.add('on');$('#dx').onclick=()=>$('#dv').classList.remove('on');$('#dcl').onclick=()=>{$('#dv').classList.remove('on');claim(i.id)};
+$('#dlk').onclick=()=>{const u=location.origin+location.pathname+'#item='+encodeURIComponent(i.id);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied.'),()=>toast(u))};
+const fb=$('#dfl');if(fb)fb.onclick=async()=>{const v=await dlg('Flag this post',[['Reason (spam, duplicate...)','']],'Send');if(!v)return;try{await db.collection('flags').add({itemId:i.id,reason:v[0].slice(0,200),t:Date.now()});toast('Thanks. An admin will review it.')}catch(e){toast('Could not send the flag.')}}}
+let ADM=false;const isAdm=()=>ADM;
+function rows(el,list,adm){el.innerHTML=list.length?list.map(i=>`<div class="hr"><span class="tag ${i.status==='returned'?'done':i.type}">${i.status==='returned'?'Returned':i.type}</span><b>${esc(i.title)}</b><small class="mut">${esc(i.cat||'Other')}${adm?' · '+esc(i.name)+' '+esc(i.roll):''}</small><button class="btn alt sm" data-a="e" data-id="${i.id}">Edit</button><button class="btn alt sm" data-a="r" data-id="${i.id}">Returned</button><button class="btn alt sm" data-a="d" data-id="${i.id}">Delete</button></div>`).join(''):'<p class="mut">Nothing here yet.</p>'}
+function mine(){if(CLOUD&&!user){$('#mn').innerHTML='';$('#ml').innerHTML='<p class="mut">Sign in with Google to see your reports.</p>';return}const mi=items.filter(i=>!CLOUD||i.uid===user.uid);
+$('#mn').innerHTML=mi.filter(i=>i.status==='open').map(i=>[i,matches(i).length]).filter(x=>x[1]).map(x=>`<div class="card" style="margin-top:10px">Possible match for <b>${esc(x[0].title)}</b>: ${x[1]} item(s). <button class="btn alt sm" data-det2="${x[0].id}">Review</button></div>`).join('');rows($('#ml'),mi,false)}
+function adm(){if(ADM)av()}
+document.addEventListener('click',async e=>{const d=e.target.closest('[data-det2]');if(d){det(d.dataset.det2);return}const b=e.target.closest('[data-a]');if(!b)return;const i=items.find(x=>x.id===b.dataset.id);if(!i)return;const a=b.dataset.a;
+try{if(a==='e'){const v=await dlg('Edit report',[['Item name',i.title],['Description',i.desc]],'Save');if(!v)return;i.title=v[0].trim().slice(0,80)||i.title;i.desc=v[1].trim().slice(0,400);if(CLOUD)await db.collection('items').doc(i.id).update({title:i.title,desc:i.desc})}
+else if(a==='r'){i.status='returned';if(CLOUD)await db.collection('items').doc(i.id).update({status:'returned'})}
+else if(a==='d'){if(!await dlg('Delete this report?',[],'Delete'))return;items=items.filter(y=>y!==i);if(CLOUD)await db.collection('items').doc(i.id).delete()}
+save();render();drawPins();mine();if(isAdm()||!CLOUD)adm()}catch(err){toast('That action is not allowed, or you are offline.')}});
+
+let SEC={},CLM=[],LOG=[],FLG={},AV='ov',unsub=[],AF={s:'',t:'',q:'',u:''};
+function listen(){unsub.forEach(f=>f());unsub=[];const q=ADM?db.collection('items').limit(500):db.collection('items').where('status','in',['approved','open','returned']).limit(200);
+unsub.push(q.onSnapshot(x=>{items=x.docs.map(d=>{const v=d.data();return{...v,id:d.id,raw:v.status,status:v.status==='approved'?'open':v.status}});render();drawPins();av();if(pendingId&&items.find(x=>x.id===pendingId)){const p=pendingId;pendingId=null;det(p)}},()=>toast('Cannot reach the database. Check the Firebase rules.')));
+if(ADM){unsub.push(db.collection('secrets').onSnapshot(x=>{SEC={};x.docs.forEach(d=>SEC[d.id]=d.data());av()}));unsub.push(db.collection('claims').orderBy('t','desc').limit(200).onSnapshot(x=>{CLM=x.docs.map(d=>({...d.data(),id:d.id}));av()}));unsub.push(db.collection('flags').onSnapshot(x=>{FLG={};x.docs.forEach(d=>FLG[d.data().itemId]=1);av()}));unsub.push(db.collection('logs').orderBy('t','desc').limit(100).onSnapshot(x=>{LOG=x.docs.map(d=>d.data());av()}))}}
+const log=(act,i,from,to)=>db.collection('logs').add({admin:user.uid,email:user.email,act,rid:i.id,from:from||'',to:to||'',t:Date.now()});
+async function setSt(i,st){const from=i.raw;await db.collection('items').doc(i.id).update({status:st});await log('status',i,from,st);toast('Updated.')}
+const BC={pending:'#ffb020',approved:'#22e0d0',open:'#22e0d0',rejected:'#ff4d7e',returned:'#7c4dff'};
+const bdg=s=>`<span class="bg" style="background:${BC[s]||'#999'}33;color:${BC[s]||'#999'}">${esc(s==='open'?'approved':s)}</span>`;
+const tb=(h,rowsH,n)=>`<div style="overflow-x:auto"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rowsH||`<tr><td colspan="${n}" class="mut">Nothing here yet.</td></tr>`}</table></div>`;
+function av(){if(!ADM)return;const el=$('#av'),c=k=>items.filter(i=>i.raw===k||(k==='approved'&&i.raw==='open')).length,bars=(o,t)=>Object.entries(o).map(([k,v])=>`<div>${esc(k)}: <b>${v}</b><div class="bar" style="width:${Math.max(3,v*100/Math.max(1,t))}%"></div></div>`).join('');
+if(AV==='ov')el.innerHTML=`<h2>Overview</h2><div class="stats">${[['Lost',items.filter(i=>i.type==='lost').length],['Found',items.filter(i=>i.type==='found').length],['Pending',c('pending')],['Approved',c('approved')],['Rejected',c('rejected')],['Returned',c('returned')],['Claims waiting',CLM.filter(x=>x.status==='pending').length]].map(a=>`<div><b>${a[1]}</b>${a[0]}</div>`).join('')}</div><p class="mut">Students post without accounts, so registered users are not counted. The Students tab lists people who submitted reports.</p>`;
+else if(AV==='rp'){const q=AF.q.toLowerCase(),l=items.filter(i=>(!AF.s||(AF.s==='approved'?(i.raw==='approved'||i.raw==='open'):AF.s==='claims'?CLM.some(c=>c.itemId===i.id&&c.status==='pending'):AF.s==='flagged'?!!FLG[i.id]:i.raw===AF.s))&&(!AF.t||i.type===AF.t)&&(!q||(i.title+' '+i.id+' '+(i.cat||'')).toLowerCase().includes(q))).sort((a,b)=>b.t-a.t);
+el.innerHTML=`<h2>Reports</h2><div class="row"><input id="fq" placeholder="Search name, ID or category" value="${esc(AF.q)}" style="max-width:240px"><select id="fs">${[['','All'],['approved','Open'],['pending','Pending reports'],['claims','Pending claims'],['returned','Returned'],['flagged','Flagged'],['rejected','Rejected']].map(v=>`<option value="${v[0]}" ${AF.s===v[0]?'selected':''}>${v[1]}</option>`).join('')}</select><select id="ft">${['','lost','found'].map(v=>`<option value="${v}" ${AF.t===v?'selected':''}>${v||'Lost and found'}</option>`).join('')}</select><button class="btn alt sm" data-x="csv">Export CSV</button></div>`+tb(['Item','Type','Student','Date','Where','Status','Actions'],l.map(i=>{const p=SEC[i.id]||{};return `<tr><td>${okImg(i.photo)?`<img src="${i.photo}" alt="" width="44" height="44" style="border-radius:8px;object-fit:cover;vertical-align:middle"> `:''}<b>${esc(i.title)}</b><br><small class="mut">${esc(i.cat||'Other')} · ${esc(i.id.slice(0,6))}</small></td><td>${i.type}</td><td>${esc(p.name||'')}<br><small class="mut">${esc(p.cls||'')} ${esc(p.cno||'')}</small></td><td>${new Date(i.t).toLocaleDateString()}</td><td>${esc(i.lm||'')}</td><td>${bdg(i.raw)}</td><td>${['approved:Approve','rejected:Reject','returned:Returned'].map(a=>`<button class="btn alt sm" data-x="s" data-st="${a.split(':')[0]}" data-id="${i.id}">${a.split(':')[1]}</button>`).join(' ')} <button class="btn alt sm" data-x="e" data-id="${i.id}">Edit</button> <button class="btn alt sm" data-x="d" data-id="${i.id}">Delete</button></td></tr>`}).join(''),7);
+$('#fq').oninput=e=>{AF.q=e.target.value;av();const f=$('#fq');f.focus();f.setSelectionRange(f.value.length,f.value.length)};$('#fs').onchange=e=>{AF.s=e.target.value;av()};$('#ft').onchange=e=>{AF.t=e.target.value;av()}}
+else if(AV==='cl')el.innerHTML='<h2>Claims</h2>'+tb(['Item','Claimant','Contact','Answer','Status',''],CLM.map(c=>{const p=SEC[c.itemId],m=!p||!p.ah?'No answer set':p.ah===c.ah?'Matches':'Does not match';return `<tr><td>${esc(c.title)}</td><td>${esc(c.name)}<br><small class="mut">${esc(c.roll)}</small></td><td>${esc(c.contact)}<br><small class="mut">${esc(c.note||'')}</small></td><td>${m}</td><td>${bdg(c.status)}</td><td>${c.status==='pending'?`<button class="btn alt sm" data-x="ca" data-id="${c.id}">Approve</button> <button class="btn alt sm" data-x="cr" data-id="${c.id}">Reject</button>`:''}</td></tr>`}).join(''),6);
+else if(AV==='us'){const m={};Object.entries(SEC).forEach(([id,p])=>{const k=(p.roll||'').toLowerCase(),it=items.find(x=>x.id===id);(m[k]=m[k]||{n:p.name,r:p.roll,d:p.cls,c:0,x:0}).c++;if(it&&it.raw==='rejected')m[k].x++});const q=AF.u.toLowerCase();
+el.innerHTML='<h2>Students</h2><input id="fu" placeholder="Search name or roll number" value="'+esc(AF.u)+'" style="max-width:260px">'+tb(['Name','Roll','Dept','Reports','Rejected','Flag'],Object.values(m).filter(u=>!q||(u.n+' '+u.r).toLowerCase().includes(q)).map(u=>`<tr><td>${esc(u.n)}</td><td>${esc(u.r)}</td><td>${esc(u.d)}</td><td>${u.c}</td><td>${u.x}</td><td>${u.c>=5||u.x>=2?'<span class="bg" style="background:#ff4d7e33;color:#ff4d7e">Possible spam</span>':''}</td></tr>`).join(''),6);
+$('#fu').oninput=e=>{AF.u=e.target.value;av();const f=$('#fu');f.focus();f.setSelectionRange(f.value.length,f.value.length)}}
+else if(AV==='lg')el.innerHTML='<h2>Recent admin activity</h2>'+tb(['Time','Admin','Action','Report','Change'],LOG.map(x=>`<tr><td>${new Date(x.t).toLocaleString()}</td><td>${esc(x.email)}</td><td>${esc(x.act)}</td><td>${esc(String(x.rid).slice(0,6))}</td><td>${esc(x.from)} → ${esc(x.to)}</td></tr>`).join(''),5);
+else{const st={},ct={};items.forEach(i=>{const k=i.raw==='open'?'approved':i.raw;st[k]=(st[k]||0)+1;ct[i.cat||'Other']=(ct[i.cat||'Other']||0)+1});el.innerHTML=`<h2>Analytics</h2><h3 style="font-size:18px">Reports by status</h3>${bars(st,items.length)}<h3 style="font-size:18px">Reports by category</h3>${bars(ct,items.length)}`}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b||!ADM)return;const a=b.dataset.x,i=items.find(x=>x.id===b.dataset.id);try{
+if(a==='csv'){csv();return}if(a==='s')await setSt(i,b.dataset.st);
+else if(a==='e'){const v=await dlg('Edit report',[['Item name',i.title],['Description',i.desc]],'Save');if(!v)return;await db.collection('items').doc(i.id).update({title:v[0].trim().slice(0,80)||i.title,desc:v[1].trim().slice(0,400)});await log('edit',i)}
+else if(a==='d'){if(!await dlg('Delete this report permanently?',[],'Delete'))return;await db.collection('items').doc(i.id).delete();await db.collection('secrets').doc(i.id).delete().catch(()=>{});await log('delete',i,i.raw,'deleted')}
+else{const c=CLM.find(x=>x.id===b.dataset.id),it=items.find(x=>x.id===c.itemId),ok=a==='ca';await db.collection('claims').doc(c.id).update({status:ok?'approved':'rejected'});if(ok&&it)await setSt(it,'returned');await log(ok?'claim-approve':'claim-reject',{id:c.itemId},c.status,ok?'approved':'rejected')}}catch(err){toast('Not allowed, or you are offline.')}});
+$('#asd').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;AV=b.dataset.v;$$('#asd [data-v]').forEach(x=>x.classList.toggle('on',x===b));av()};
+$('#ali').onclick=async()=>{$('#aer').textContent='';if(!CLOUD){$('#aer').textContent='Connect Firebase first.';return}try{await auth.signInWithEmailAndPassword($('#ae').value.trim(),$('#ap').value)}catch(e){$('#aer').textContent='Wrong email or password.'}};
+$('#alo').onclick=()=>auth&&auth.signOut();
+if(CLOUD)auth.onAuthStateChanged(async u=>{user=u;let ok=false;if(u){try{ok=(await db.collection('admins').doc(u.uid).get()).exists}catch(e){}if(!ok){await auth.signOut();$('#aer').textContent='This account is not an admin.';return}}ADM=ok;$('#alg').style.display=ok?'none':'';$('#ad').style.display=ok?'':'none';listen();av()});
+
+let pendingId=null;const hid=()=>{const m=location.hash.match(/^#item=(.+)$/);return m?decodeURIComponent(m[1]):null};
+/* Zone presets: offsets (degrees) from the campus centre. Stand at each place, note the GPS, and tune these numbers. */
+const ZONES=[['Main Block',0,0],['Central Library',.0004,-.0006],['Canteen',-.0004,.0006],['Boys Hostel',.0012,.001],['Girls Hostel',.0012,-.001],['Seminar Hall',.0003,.0005],['CSE / IT Block',-.0003,-.0006],['Admin Office',-.0001,.0002],['Bus Bay',-.0012,0]];
+$('#zn').innerHTML=ZONES.map((z,k)=>`<button type="button" class="btn alt sm" data-z="${k}">${z[0]}</button>`).join('');
+$('#zn').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;const z=ZONES[+b.dataset.z];$('#lm').value=z[0];setF([CAMP[0]+z[1],CAMP[1]+z[2]],'Approximate '+z[0]+' location set')};
+function dlg(title,fields,okLabel){return new Promise(res=>{$('#mt').textContent=title;$('#mf').innerHTML=fields.map((f,k)=>`<label for="mf${k}">${esc(f[0])}</label><input id="mf${k}" value="${esc(f[1])}">`).join('');$('#mok').textContent=okLabel||'OK';$('#md').classList.add('on');const done=v=>{$('#md').classList.remove('on');res(v)};$('#mok').onclick=()=>done(fields.map((f,k)=>$('#mf'+k).value));$('#mcn').onclick=()=>done(null);const f0=$('#mf0');if(f0)f0.focus();else $('#mok').focus()})}
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#md').classList.contains('on'))$('#mcn').click();else{$('#dv').classList.remove('on');$('#ov').classList.remove('on')}}});
+function csv(){const q=v=>{v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};const rows=[['ID','Type','Title','Category','Landmark','Handover','Urgent','Status','Date','Name','Roll','Class','Contact']].concat(items.map(i=>{const p=SEC[i.id]||{};return[i.id,i.type,i.title,i.cat,i.lm,i.ho,i.ug?'yes':'',i.raw,new Date(i.t).toISOString(),p.name,p.roll,p.cls,p.contact]}));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='kcet-findit-reports.csv';a.click();URL.revokeObjectURL(a.href)}
+addEventListener('offline',()=>toast('You are offline. Saved data still shows, but posting needs internet.'));addEventListener('online',()=>toast('Back online.'));
+const io='IntersectionObserver'in window?new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12}):null;$$('.rv').forEach(el=>io?io.observe(el):el.classList.add('in'));
+pendingId=hid();if(CLOUD)listen();else $('footer').innerHTML+='<br>Demo mode: items are saved on this device only.';
+render();show(pendingId?'items':(location.hash||'#home').slice(1));if(!CLOUD&&pendingId){det(pendingId);pendingId=null}
+</script></body></html>
